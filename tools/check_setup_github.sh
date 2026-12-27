@@ -95,6 +95,8 @@ ok "fully merged: default branch set to main" "$(rc merged) $(calls merged 'defa
 
 ok "two-tier: finishes" "$(rc two-tier)" 0
 ok "two-tier: merge commits stay on" "$(calls two-tier '--enable-merge-commit=true')" 1
+ok "two-tier: squash title comes from the PR title" "$(calls two-tier 'PATCH repos/o/r .*squash_merge_commit_title=PR_TITLE')" 1
+ok "two-tier: squash body comes from commit messages" "$(calls two-tier 'PATCH repos/o/r .*squash_merge_commit_message=COMMIT_MESSAGES')" 1
 ok "two-tier: main takes merge commits only, not strict, not linear" "$(rule two-tier main "$MERGE_RULES")" '["merge",false,false]'
 ok "two-tier: develop takes squashes only, strict, linear" "$(rule two-tier develop "$MERGE_RULES")" '["squash",true,true]'
 for b in main develop; do
@@ -105,6 +107,7 @@ for b in main develop; do
 done
 ok "two-tier: no classic protection written" "$(calls two-tier 'PUT .*/protection')" 0
 ok "dry run: nothing sent" "$(rc two-tier-dry) $(wc -l < "$WORK/two-tier-dry/log" | tr -d ' ')" "0 0"
+ok "trunk-only: squash title and body sources set" "$(calls trunk 'squash_merge_commit_title=PR_TITLE') $(calls trunk 'squash_merge_commit_message=COMMIT_MESSAGES')" "1 1"
 ok "existing rulesets are replaced in place" "$(calls existing 'PUT repos/o/r/rulesets/[78] ') $(calls existing 'POST .*"target":"branch"')" "2 0"
 ok "existing bypass list: its removal is reported" "$(says existing "lets 1 actor(s) bypass it")" yes
 ok "no classic protection: nothing deleted" "$(calls existing DELETE)" 0

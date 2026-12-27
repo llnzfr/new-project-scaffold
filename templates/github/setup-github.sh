@@ -7,7 +7,8 @@
 #
 # What it does:
 #   - Sets merge strategy: squash-only (two-tier repos also keep merge commits,
-#     for promotions to main), auto-delete head branches, allow auto-merge
+#     for promotions to main), squash commit title from PR title and body from
+#     commit messages, auto-delete head branches, allow auto-merge
 #     (Dependabot's green patch/minor PRs; see
 #     .github/workflows/dependabot-auto-merge.yml)
 #   - Creates the standard label set from .github/labels.json
@@ -223,6 +224,13 @@ run gh repo edit "$OWNER_REPO" \
   --delete-branch-on-merge
 try "allow auto-merge (Dependabot's green patch/minor PRs)" \
   gh repo edit "$OWNER_REPO" --enable-auto-merge
+# A squash commit takes its title from the PR title, not the first commit, and
+# its body from the commits so BREAKING CHANGE, Release-As and Test-Change
+# trailers survive; a one-commit PR no longer loses a `!` from its title (#65).
+try "squash commit title from PR title, body from commit messages" \
+  gh api --method PATCH "repos/$OWNER_REPO" \
+    -f squash_merge_commit_title=PR_TITLE \
+    -f squash_merge_commit_message=COMMIT_MESSAGES
 
 apply_labels
 
